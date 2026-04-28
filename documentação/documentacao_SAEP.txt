@@ -1,0 +1,72 @@
+1 - LISTA DE REQUISITOS FUNCIONAIS
+
+1.1. Descrição dos requisitos funcionais do sistema:
+
+[RF01 - Gestão de Controle e Autenticação]: 
+O sistema deve validar a entrada de usuários a partir de uma tela de login blindada. Dados inexistentes devem emitir mensagens alertando a inconsistência e bloqueando a rota, enquanto acessos positivos ativam uma "Sessão" contínua para autorizar as páginas posteriores.
+
+[RF02 - Painel Administrativo (Dashboard)]: 
+O sistema deve hospedar uma listagem simplificada para a navegação interna, recepcionando com o nome individual de registro (variável amarrada ao login) do operador, possuindo controle nativo de "Sair" (Logout) para encerramento de sessão seguro.
+
+[RF03 - Cadastro de Produtos (Ciclo de Vida/CRUD)]: 
+O sistema deverá permitir inserir novos produtos com preenchimentos de "Quantidade Mínima" parametrizável, bem como suportar leituras completas (listagem grid), modificações (Editar) em metadados (como tensão ou armazenamento) e a exclusão controlada de itens, bloqueando tentativas de salvar tipagens numéricas como texto.
+
+[RF04 - Busca e Filtragem Contextual]: 
+O módulo de cadastros deve permitir consultas abertas baseadas em fragmentos e correspondências (termos de digitação ou strings incompletas), exibindo a tabela limpa somente com os itens pertinentes para localizar rápido na base.
+
+[RF05 - Lançamento e Movimentação de Estoque]: 
+O sistema deve deter uma ferramenta para imputar lançamentos de inventário com as opções de "Entrada" (adições) ou "Saída" (reduções ou baixas), garantindo um campo específico de apontamento manual de data da transação corrente e a quantidade do lote movimentado.
+
+[RF06 - Visibilidade Ordenada Automática]: 
+O software deve renderizar de maneira lógica e contínua uma listagem do acervo físico dos produtos rigorosamente em ordem alfabética (via algoritmo imperativo implementado no backend) independentemente de como o ID constar no banco.
+
+[RF07 - Monitoramento e Alertas de Ruptura]: 
+O software detém o requisito funcional de fiscalizar cada alteração de estoque com flag de "Saída". Durante estes eventos, ele deve cruzar matematicamente os números atuais contra o teto de "Quantidade Mínima" estabelecido lá no RF03. Constatado déficit, a GUI deve expor um aviso em formato de alerta na tela para ciência de re-abastecimento do funcionário.
+
+==================================================
+
+8 - DESCRITIVO DE TESTE DE SOFTWARE
+
+8.1 e 8.2 - Ferramentas, Ambiente e os Casos de Teste de Software
+
+[Ferramentas de Teste]:
+- Navegadores Web Compatíveis: Google Chrome, Mozilla Firefox, Microsoft Edge.
+- Monitoramento de Aplicação: Navegador DevTools (F12) Console e Network Tabs.
+- Servidor Web de Teste: Apache HTTP Server (Embutido no pacote XAMPP)
+
+[Ambiente de Teste]:
+- Arquitetura: Servidor de desenvolvimento Localhost. Banco de Dados rodando através de SGBD MariaDB local via porta 3306. Requisições HTTP trafegando localmente via protocolo http padrão.
+
+[Casos de Teste Mapeados (Para cada requisito funcional)]:
+
+» CASO DE TESTE 01 | Autenticação e Regra de Bloqueio (Requisito 4)
+- Ação do Usuário: Acessar index.php (Login) e submeter o formulário de entrada preenchendo o nome e senha com dados não cadastrados no banco.
+- Resultado Esperado: O sistema deve validar no SGBD que as credenciais são inexistentes. O servidor PHP devolverá um pacote com alerta visual Pop-Up afirmando "Acesso Negado: Nome ou Senha incorretos", negando acesso às rotas protegidas e redirecionando o usuário e recarregando imediatamente a página index.php para uma nova tentativa.
+
+» CASO DE TESTE 02 | Autenticação Com Sucesso, Navegação e Logout (Requisito 5)
+- Ação do Usuário: Efetuar o login com o funcionário válido no BD, acessar a interface principal (Dashboard), testar os links de atalho para outras rotas e apertar em Sair.
+- Resultado Esperado: O sistema criará a variável nativa "SESSION" mantendo a persistência do acesso, injetará o nome do usuário correto de forma dinâmica ("Bem-vindo, {usuário}"), garantirá o link aos demais painéis e ao apertar "Sair" acionará a destruição da Sessão redirecionando com sucesso para a desautenticação.
+
+» CASO DE TESTE 03 | Gestão de Produtos (Exibição e CRUD) (Requisito 6)
+- Ação do Usuário: Acessar a página de Cadastro de produtos (cadastro.php). Visitar uma lista pré-populada da tabela, inserir um Termo de Busca e cadastrar um novo produto. Para fins de validação, testar colocar um caractere alfa-numérico no campo "Quantidade mínima".
+- Resultado Esperado: A página exibirá uma lista montada nativamente que busca as colunas completas da tabela Produto. A funcionalidade de busca utilizará cláusula "LIKE" no banco atualizando imediatamente a grid de devolução correspondente a string. Validações impedirão que letras sejam inseridas na quantidade, retornando na tela erro legível no formulário sobre formatação invalida, evitando corrupções no MySQL.
+
+» CASO DE TESTE 04 | Lógica de Transação de Estoque e Algoritmos Mapeados (Requisito 7)
+- Ação do Usuário: Acessar "Gestão de Estoque". Registrar uma Movimentação (Saída) configurando baixa que atravesse o limiar da "Quantidade Minima" salva do produto respectivo e verificar a ordem da Grid no canto.
+- Resultado Esperado: O algoritmo imperativo PHP rodará o comportamento "Bubble Sort", entregando os itens ao cliente ordenados apenas alfabeticamente ignorando a chave primária numérica. Ao realizar o fluxo transacional (Subtração da Saída contra a base inicial), será verificado que a diferença rompeu a meta mínima e a página deverá devolver na Box de Avisos a variável concatenada exata: "O estoque atual do produto {X} caiu para {Y}, ficando inferior da {Z} (limite configurado)".
+
+==================================================
+
+9 - LISTA DE REQUISITOS DE INFRAESTRUTURA
+
+9.1. O SGBD utilizado e sua respectiva versão:
+R: SGBD (Sistema Gerenciador de Banco de Dados) MariaDB Versão 10.4.32 (Engine x64 rodando encapsulado sobre XAMPP Control Panel e comunicando via extensões PDO/mysqli). (Compatível com MySQL).
+
+9.2. A linguagem de programação e versão utilizada:
+R: A linguagem de marcação front-end (lado do cliente) utiliza HTML base com CSS em estilo embutido e arquivos auxiliares Javascript (ECMA).
+R: A linguagem de processamento de back-end (Lado do servidor) manipulando transações e controle de rotas utilizado é o PHP Versão 8.0.30 (cli).  
+
+9.3. O sistema operacional utilizado e sua versão no desenvolvimento do sistema:
+R: Microsoft Windows 11 Profissional (x64) (Build System).
+
+==================================================
